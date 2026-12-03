@@ -2,10 +2,11 @@ import React from 'react'
 import { Bell, Search } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
+// Shared workspace header showing the current page, date, and user identity.
 export default function Topbar({ title }) {
   const { currentUser, bids, earnings } = useAuth()
 
-  // Count pending notifications
+  // Admins see pending reviews; students see decisions on their own bids.
   const pendingBids = bids.filter(b => b.status === 'pending').length
   const pendingEarnings = earnings.filter(e => e.status === 'pending').length
   const notifCount = currentUser?.role === 'admin'

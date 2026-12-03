@@ -13,9 +13,11 @@ const STATUS_STYLES = {
   rejected: { badge: 'badge-red', label: 'Rejected', icon: XCircle },
 }
 
+// Student payout history and form for submitting a project milestone claim.
 export default function StudentEarnings() {
   const { currentUser, earnings, projects, submitEarning, getStudentVerifiedEarnings } = useAuth()
 
+  // Derive this student's project choices and earning totals from shared records.
   const myEarnings = earnings.filter(e => e.studentId === currentUser?.id)
   const myProjects = projects.filter(p => p.studentId === currentUser?.id)
   const verifiedTotal = getStudentVerifiedEarnings(currentUser?.id)
@@ -25,11 +27,13 @@ export default function StudentEarnings() {
   const [form, setForm] = useState({ projectId: '', projectTitle: '', amount: '', description: '' })
   const [error, setError] = useState('')
 
+  // Keep the selected project id and its display title in sync.
   function handleProjectChange(e) {
     const proj = myProjects.find(p => p.id === e.target.value)
     setForm(prev => ({ ...prev, projectId: e.target.value, projectTitle: proj?.title || '' }))
   }
 
+  // Validate and submit a milestone claim, then reset the form on success.
   function handleSubmit(e) {
     e.preventDefault()
     setError('')
@@ -87,7 +91,7 @@ export default function StudentEarnings() {
             <EarningsAreaChart data={STUDENT_EARNINGS_DATA} dataKey="amount" />
           </div>
 
-          {/* Earnings list */}
+          {/* Each record includes its verification status, dates, and notes. */}
           <div>
             <h3 className="font-semibold text-[#F1F7F3] mb-4">Earning Records</h3>
             {myEarnings.length === 0 ? (
@@ -134,7 +138,7 @@ export default function StudentEarnings() {
             )}
           </div>
 
-          {/* Submit Earning Modal */}
+          {/* Modal form links the claim to a project and captures its amount/details. */}
           <Modal isOpen={modal} onClose={() => setModal(false)} title="Submit Earning Record">
             <form onSubmit={handleSubmit} className="space-y-4">
               {error && (

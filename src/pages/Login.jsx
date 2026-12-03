@@ -3,20 +3,24 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { Zap, Eye, EyeOff, AlertCircle } from 'lucide-react'
 
+// Sign-in page for demo accounts and students who have registered locally.
 export default function Login() {
   const { login } = useAuth()
   const navigate = useNavigate()
 
+  // Form fields and UI flags drive validation, password visibility, and feedback.
   const [form, setForm] = useState({ email: '', password: '' })
   const [showPass, setShowPass] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
+  // Update the changed field and clear stale validation feedback.
   function handleChange(e) {
     setForm(prev => ({ ...prev, [e.target.name]: e.target.value }))
     setError('')
   }
 
+  // Validate credentials, authenticate through context, and route by user role.
   async function handleSubmit(e) {
     e.preventDefault()
     if (!form.email || !form.password) {
@@ -36,6 +40,7 @@ export default function Login() {
     else navigate('/student/dashboard')
   }
 
+  // Demo buttons only prefill the form; the normal submit path still logs in.
   function demoLogin(email, password) {
     setForm({ email, password })
   }
@@ -59,7 +64,7 @@ export default function Login() {
           <p className="text-[#91A49A] mt-2 text-sm">Sign in to your Skillora account</p>
         </div>
 
-        {/* Demo notice */}
+        {/* Demo account shortcuts prefill the credentials in the form. */}
         <div className="card2 border-[#00E59B25] mb-6 p-4">
           <p className="text-xs text-[#91A49A] mb-3 font-semibold uppercase tracking-wide">🔑 Demo Accounts</p>
           <div className="grid grid-cols-2 gap-2">
@@ -80,7 +85,7 @@ export default function Login() {
           </div>
         </div>
 
-        {/* Form */}
+        {/* Credentials form, inline validation, and sign-in action. */}
         <div className="card">
           <form onSubmit={handleSubmit} className="space-y-5">
             {error && (

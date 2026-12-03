@@ -12,15 +12,19 @@ const STATUS_STYLES = {
   shortlisted: { badge: 'badge-blue', label: 'Shortlisted ⭐' },
 }
 
+// Admin review workspace for filtering student bids and recording decisions.
 export default function AdminBidDesk() {
   const { bids, opportunities, students, updateBidStatus } = useAuth()
+  // Keep the active status filter and the currently edited decision together.
   const [filterStatus, setFilterStatus] = useState('all')
   const [selectedBid, setSelectedBid] = useState(null)
   const [actionForm, setActionForm] = useState({ decision: '', note: '' })
   const [error, setError] = useState('')
 
+  // Narrow the bid list and derive the count displayed on each filter button.
   const filtered = filterStatus === 'all' ? bids : bids.filter(b => b.status === filterStatus)
 
+  // Validate the selected decision, save it, and close/reset the review form.
   function handleAction(e) {
     e.preventDefault()
     if (!actionForm.decision) { setError('Please select a decision.'); return }
@@ -77,7 +81,7 @@ export default function AdminBidDesk() {
             ))}
           </div>
 
-          {/* Bid list */}
+          {/* Filtered proposals, with actions available for pending decisions. */}
           {filtered.length === 0 ? (
             <div className="card text-center py-10">
               <Gavel size={40} className="text-[#24362D] mx-auto mb-3" />
@@ -153,7 +157,7 @@ export default function AdminBidDesk() {
             </div>
           )}
 
-          {/* Action Modal */}
+          {/* Decision modal collects the outcome and optional note for a student. */}
           <Modal isOpen={!!selectedBid} onClose={() => setSelectedBid(null)} title={`Bid Decision: ${selectedBid?.opportunityTitle}`}>
             {selectedBid && (
               <form onSubmit={handleAction} className="space-y-4">

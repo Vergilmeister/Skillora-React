@@ -3,7 +3,9 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Menu, X, Zap, ChevronRight } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
+// Public-site navigation with role-aware dashboard links and a mobile menu.
 export default function Navbar() {
+  // Track mobile-menu visibility, current session, and navigation destination.
   const [menuOpen, setMenuOpen] = useState(false)
   const { currentUser } = useAuth()
   const navigate = useNavigate()

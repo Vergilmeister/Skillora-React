@@ -5,7 +5,9 @@ import Topbar from '../../components/Topbar'
 import Modal from '../../components/Modal'
 import { Search, Filter, Briefcase, Calendar, Users, AlertCircle, ChevronRight } from 'lucide-react'
 
+// Individual marketplace listing with details and an optional bid action.
 function OpportunityCard({ opp, onApply, alreadyBid }) {
+  // The detail dialog is independent for each card in the opportunity list.
   const [showDetail, setShowDetail] = useState(false)
   return (
     <>
@@ -85,15 +87,18 @@ function OpportunityCard({ opp, onApply, alreadyBid }) {
   )
 }
 
+// Student marketplace with search/category filters and proposal submission.
 export default function StudentOpportunities() {
   const { opportunities, bids, currentUser, submitBid } = useAuth()
 
+  // Search/filter and bid-dialog state drive the marketplace's interactive views.
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('all')
   const [bidModal, setBidModal] = useState(null) // selected opportunity
   const [bidForm, setBidForm] = useState({ proposedAmount: '', timeline: '', coverLetter: '' })
   const [bidError, setBidError] = useState('')
 
+  // Build category choices from current listings and apply both filters together.
   const categories = ['all', ...new Set(opportunities.map(o => o.category))]
 
   const filtered = opportunities.filter(o => {
@@ -103,6 +108,7 @@ export default function StudentOpportunities() {
     return matchSearch && matchCat
   })
 
+  // Validate the proposal, then submit it with the selected listing and student.
   function handleBidSubmit(e) {
     e.preventDefault()
     setBidError('')
@@ -128,6 +134,7 @@ export default function StudentOpportunities() {
     setBidForm({ proposedAmount: '', timeline: '', coverLetter: '' })
   }
 
+  // Start a clean proposal draft for the chosen opportunity.
   function openBid(opp) {
     setBidModal(opp)
     setBidForm({ proposedAmount: '', timeline: '', coverLetter: '' })
@@ -166,7 +173,7 @@ export default function StudentOpportunities() {
             </div>
           </div>
 
-          {/* Results info */}
+          {/* Result count and matching opportunity cards (or the empty state). */}
           <p className="text-sm text-[#91A49A]">{filtered.length} opportunit{filtered.length !== 1 ? 'ies' : 'y'} found</p>
 
           {/* List */}
@@ -187,7 +194,7 @@ export default function StudentOpportunities() {
             ))}
           </div>
 
-          {/* Bid Modal */}
+          {/* Bid form captures proposed price, timeline, and a cover letter. */}
           <Modal isOpen={!!bidModal} onClose={() => setBidModal(null)} title="Submit Your Bid" size="md">
             {bidModal && (
               <form onSubmit={handleBidSubmit} className="space-y-4">

@@ -5,10 +5,12 @@ import Topbar from '../../components/Topbar'
 import Modal from '../../components/Modal'
 import { Clock, Plus, AlertCircle, Shield, Trash2 } from 'lucide-react'
 
+// Work-hour logbook that enforces weekly caps and blackout date restrictions.
 export default function StudentWorkHours() {
   const { currentUser, workHours, addWorkHours, deleteWorkHours,
     getWeeklyHours, getCurrentWeek, safeguards, isBlackoutPeriod } = useAuth()
 
+  // Derive this student's logs and current weekly usage from shared context.
   const myHours = workHours.filter(w => w.studentId === currentUser?.id)
   const currentWeek = getCurrentWeek()
   const weekHours = getWeeklyHours(currentUser?.id, currentWeek)
@@ -19,6 +21,7 @@ export default function StudentWorkHours() {
   const [form, setForm] = useState({ date: new Date().toISOString().split('T')[0], hours: '', project: '', description: '' })
   const [error, setError] = useState('')
 
+  // Convert the selected date into the same year-week key used by the dashboard.
   function getWeekId(date) {
     const d = new Date(date)
     const startOfYear = new Date(d.getFullYear(), 0, 1)
@@ -26,6 +29,7 @@ export default function StudentWorkHours() {
     return `${d.getFullYear()}-W${String(week).padStart(2, '0')}`
   }
 
+  // Enforce hour, blackout, and weekly-limit rules before recording a work log.
   function handleSubmit(e) {
     e.preventDefault()
     setError('')
@@ -58,7 +62,7 @@ export default function StudentWorkHours() {
     setForm({ date: new Date().toISOString().split('T')[0], hours: '', project: '', description: '' })
   }
 
-  // Group by week
+  // Group saved entries by week so past hours can be reviewed together.
   const grouped = {}
   myHours.forEach(wh => {
     if (!grouped[wh.week]) grouped[wh.week] = []
@@ -127,7 +131,7 @@ export default function StudentWorkHours() {
             )}
           </div>
 
-          {/* Blackout periods */}
+          {/* Configured blackout windows remind students when work is restricted. */}
           {safeguards.blackoutPeriods?.length > 0 && (
             <div className="card border-yellow-800/30" style={{ background: '#EAB30805' }}>
               <div className="flex items-center gap-2 mb-3">
@@ -146,7 +150,7 @@ export default function StudentWorkHours() {
             </div>
           )}
 
-          {/* Logs grouped by week */}
+          {/* Weekly log cards, or an invitation to add the first work entry. */}
           {sortedWeeks.length === 0 ? (
             <div className="card text-center py-10">
               <Clock size={40} className="text-[#24362D] mx-auto mb-3" />
@@ -198,7 +202,7 @@ export default function StudentWorkHours() {
             </div>
           )}
 
-          {/* Log Hours Modal */}
+          {/* Modal form checks date, duration, weekly cap, and blackout eligibility. */}
           <Modal isOpen={modal} onClose={() => setModal(false)} title="Log Work Hours">
             <form onSubmit={handleSubmit} className="space-y-4">
               {error && (

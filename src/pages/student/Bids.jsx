@@ -12,8 +12,10 @@ const STATUS_MAP = {
   shortlisted: { label: 'Shortlisted ⭐', badge: 'badge-blue', icon: CheckCircle },
 }
 
+// Student bid history with current review status and any administrator feedback.
 export default function StudentBids() {
   const { currentUser, bids, opportunities } = useAuth()
+  // Restrict both the displayed list and summary counts to this student's bids.
   const myBids = bids.filter(b => b.studentId === currentUser?.id)
 
   const pending = myBids.filter(b => b.status === 'pending').length
@@ -43,7 +45,7 @@ export default function StudentBids() {
             </div>
           </div>
 
-          {/* Bid list */}
+          {/* Bid cards show proposals, matched opportunity details, and decisions. */}
           {myBids.length === 0 ? (
             <div className="card text-center py-14">
               <Gavel size={40} className="text-[#24362D] mx-auto mb-3" />

@@ -11,12 +11,14 @@ const STATUS_STYLES = {
   rejected: { badge: 'badge-red', label: 'Rejected', icon: XCircle },
 }
 
+// Review queue for approving or rejecting student-submitted earnings.
 export default function AdminEarnings() {
   const { earnings, verifyEarning, getTotalVerifiedEarnings } = useAuth()
   const [filterStatus, setFilterStatus] = useState('all')
   const [modal, setModal] = useState(null)
   const [adminNote, setAdminNote] = useState('')
 
+  // Summarize verified/pending payout values and apply the chosen status filter.
   const verifiedTotal = getTotalVerifiedEarnings()
   const pendingTotal = earnings.filter(e => e.status === 'pending').reduce((s, e) => s + e.amount, 0)
   const filtered = filterStatus === 'all' ? earnings : earnings.filter(e => e.status === filterStatus)
@@ -65,7 +67,7 @@ export default function AdminEarnings() {
             ))}
           </div>
 
-          {/* List */}
+          {/* Earnings records show their review state and offer review for pending items. */}
           {filtered.length === 0 ? (
             <div className="card text-center py-12">
               <DollarSign size={40} className="text-[#24362D] mx-auto mb-3" />
@@ -116,7 +118,7 @@ export default function AdminEarnings() {
             </div>
           )}
 
-          {/* Review Modal */}
+          {/* Review modal captures administrator notes with the final decision. */}
           <Modal isOpen={!!modal} onClose={() => setModal(null)} title="Verify Earning Submission">
             {modal && (
               <div className="space-y-4">

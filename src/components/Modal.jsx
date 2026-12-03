@@ -1,7 +1,9 @@
 import React, { useEffect } from 'react'
 import { X } from 'lucide-react'
 
+// Reusable dialog shell; children supply each page's modal-specific content.
 export default function Modal({ isOpen, onClose, title, children, size = 'md' }) {
+  // Prevent background scrolling while the dialog is open, and always restore it.
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden'
@@ -13,6 +15,7 @@ export default function Modal({ isOpen, onClose, title, children, size = 'md' })
 
   if (!isOpen) return null
 
+  // Width presets let callers choose a dialog size without custom styling.
   const sizeMap = {
     sm: 'max-w-md',
     md: 'max-w-lg',

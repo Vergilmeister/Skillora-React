@@ -11,9 +11,11 @@ import {
 import { MONTHLY_EARNINGS_DATA, CAPABILITY_DATA, RECENT_ACTIVITIES } from '../../data/dummyData'
 import { Link } from 'react-router-dom'
 
+// Admin landing page combining platform KPIs, activity, and safeguard alerts.
 export default function AdminDashboard() {
   const { students, opportunities, bids, projects, earnings, getTotalVerifiedEarnings, safeguards } = useAuth()
 
+  // Calculate the summary figures used by KPI cards and attention links.
   const totalStudents = students.length
   const activeStudents = students.filter(s => s.status === 'active').length
   const pendingApprovals = students.filter(s => s.status === 'pending').length
@@ -75,7 +77,7 @@ export default function AdminDashboard() {
               icon={Shield} color="red" subtitle="Active restrictions" />
           </div>
 
-          {/* Charts */}
+          {/* Earnings and capability charts provide a high-level platform view. */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2 card">
               <div className="flex items-center justify-between mb-4">
@@ -94,7 +96,7 @@ export default function AdminDashboard() {
             </div>
           </div>
 
-          {/* Second row */}
+          {/* Participation chart and recent event feed add operational context. */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Training completion */}
             <div className="card">

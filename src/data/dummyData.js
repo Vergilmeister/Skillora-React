@@ -2,6 +2,7 @@
 // SKILLORA – Dummy Seed Data
 // ============================================================
 
+// Demo credentials support the sample login flow for each user role.
 export const DEMO_USERS = [
   {
     id: 'admin-001',
@@ -29,6 +30,7 @@ export const DEMO_USERS = [
   },
 ];
 
+// Initial marketplace listings shown to students and administrators.
 export const INITIAL_OPPORTUNITIES = [
   {
     id: 'opp-001',
@@ -116,6 +118,7 @@ export const INITIAL_OPPORTUNITIES = [
   },
 ];
 
+// Example proposals connect a student to a posted opportunity.
 export const INITIAL_BIDS = [
   {
     id: 'bid-001',
@@ -131,6 +134,7 @@ export const INITIAL_BIDS = [
   },
 ];
 
+// An allocated sample project demonstrates progress tracking.
 export const INITIAL_PROJECTS = [
   {
     id: 'proj-001',
@@ -149,6 +153,7 @@ export const INITIAL_PROJECTS = [
   },
 ];
 
+// Sample submitted and reviewed payout records for earnings screens.
 export const INITIAL_EARNINGS = [
   {
     id: 'earn-001',
@@ -178,6 +183,7 @@ export const INITIAL_EARNINGS = [
   },
 ];
 
+// Example dated work logs used in weekly hour summaries.
 export const INITIAL_WORK_HOURS = [
   {
     id: 'wh-001',
@@ -217,6 +223,7 @@ export const INITIAL_WORK_HOURS = [
   },
 ];
 
+// Training catalog entries and the sample student's completion history.
 export const INITIAL_TRAINING = [
   {
     id: 'train-001',
@@ -298,6 +305,7 @@ export const INITIAL_TRAINING = [
   },
 ];
 
+// Institutional limits and academic dates used by safeguard features.
 export const INITIAL_SAFEGUARDS = {
   weeklyHourLimit: 20,
   blackoutPeriods: [
@@ -316,6 +324,7 @@ export const INITIAL_SAFEGUARDS = {
   ],
 };
 
+// Student roster entries used by management and dashboard views.
 export const INITIAL_STUDENTS = [
   {
     id: 'student-001',
@@ -384,6 +393,7 @@ export const INITIAL_STUDENTS = [
   },
 ];
 
+// Static chart series and activity examples populate analytics previews.
 export const MONTHLY_EARNINGS_DATA = [
   { month: 'Jun', earnings: 8500, students: 12 },
   { month: 'Jul', earnings: 12000, students: 18 },

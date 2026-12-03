@@ -11,6 +11,7 @@ import {
 import { STUDENT_EARNINGS_DATA, RECENT_ACTIVITIES, CAPABILITY_DATA } from '../../data/dummyData'
 import { Link } from 'react-router-dom'
 
+// Ring visualization translates a capability tier into a progress percentage.
 function CapabilityRing({ tier }) {
   const tiers = { Bronze: 33, Silver: 66, Gold: 90, Platinum: 100 }
   const pct = tiers[tier] || 33
@@ -35,10 +36,12 @@ function CapabilityRing({ tier }) {
   )
 }
 
+// Student home page consolidating earnings, workload, projects, and suggestions.
 export default function StudentDashboard() {
   const { currentUser, students, bids, projects, earnings, workHours, opportunities,
     getStudentVerifiedEarnings, getWeeklyHours, getCurrentWeek, safeguards } = useAuth()
 
+  // Keep the dashboard metrics scoped to the currently signed-in student.
   const myBids = bids.filter(b => b.studentId === currentUser?.id)
   const myProjects = projects.filter(p => p.studentId === currentUser?.id)
   const myEarnings = earnings.filter(e => e.studentId === currentUser?.id)
@@ -46,12 +49,14 @@ export default function StudentDashboard() {
   const pendingBids = myBids.filter(b => b.status === 'pending').length
   const activeProjects = myProjects.filter(p => p.status === 'in-progress').length
 
+  // Compare logged hours against this week's institutional work-hour cap.
   const currentWeek = getCurrentWeek()
   const weekHours = getWeeklyHours(currentUser?.id, currentWeek)
   const limit = safeguards.weeklyHourLimit
   const isNearLimit = weekHours >= limit * 0.8
   const isOverLimit = weekHours >= limit
 
+  // Merge profile details with session identity and safe defaults for missing data.
   const studentRecord = students.find(s => s.id === currentUser?.id)
   const student = {
     capabilityTier: 'Bronze',
@@ -60,6 +65,7 @@ export default function StudentDashboard() {
     ...studentRecord,
   }
 
+  // Show a small preview of active listings rather than the whole marketplace.
   const recommended = opportunities.filter(o => o.status === 'active').slice(0, 3)
 
   return (
@@ -101,7 +107,7 @@ export default function StudentDashboard() {
             </div>
           )}
 
-          {/* Stats */}
+          {/* Key workload and earnings indicators for a quick daily overview. */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <StatCard title="Verified Earnings" value={`₹${verifiedTotal.toLocaleString()}`}
               icon={DollarSign} color="green" trend={28} />
@@ -113,7 +119,7 @@ export default function StudentDashboard() {
               icon={Clock} color={isNearLimit ? 'yellow' : 'purple'} subtitle="hrs this week" />
           </div>
 
-          {/* Charts row */}
+          {/* Earnings history and capability/skills summary. */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Earnings chart */}
             <div className="lg:col-span-2 card">
@@ -142,7 +148,7 @@ export default function StudentDashboard() {
             </div>
           </div>
 
-          {/* Bottom row */}
+          {/* Recommended listings and recent platform events. */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Recommended Opportunities */}
             <div className="card">

@@ -11,14 +11,17 @@ const STATUS_STYLES = {
   'completed': { badge: 'badge-green', label: 'Completed ✓' },
 }
 
+// Admin project board for monitoring progress and reviewing completed submissions.
 export default function AdminProjects() {
   const { projects, completeProject, reviewProject } = useAuth()
   const [filterStatus, setFilterStatus] = useState('all')
   const [reviewModal, setReviewModal] = useState(null)
   const [notes, setNotes] = useState('')
 
+  // Apply the selected lifecycle status to the project list.
   const filtered = filterStatus === 'all' ? projects : projects.filter(p => p.status === filterStatus)
 
+  // Save approval or revision feedback, then reset the review dialog state.
   function handleReview(decision) {
     reviewProject(reviewModal.id, decision, notes)
     setReviewModal(null)
@@ -63,7 +66,7 @@ export default function AdminProjects() {
             ))}
           </div>
 
-          {/* List */}
+          {/* Project cards show progress logs and expose status-appropriate actions. */}
           {filtered.length === 0 ? (
             <div className="card text-center py-12">
               <FolderOpen size={40} className="text-[#24362D] mx-auto mb-3" />

@@ -1,9 +1,11 @@
+/* Load the typeface and Tailwind's base, component, and utility layers. */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
+  /* Set consistent sizing and the dark application-wide page defaults. */
   * {
     box-sizing: border-box;
   }
@@ -15,6 +17,7 @@
     padding: 0;
     overflow-x: hidden;
   }
+  /* Keep scrollbars narrow and visually aligned with the dark theme. */
   ::-webkit-scrollbar {
     width: 6px;
   }
@@ -31,6 +34,7 @@
 }
 
 @layer components {
+  /* Shared surfaces, buttons, fields, badges, and table typography. */
   .card {
     @apply bg-[#111D18] border border-[#24362D] rounded-2xl p-5;
   }

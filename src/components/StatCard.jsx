@@ -1,6 +1,8 @@
 import React from 'react'
 
+// Compact dashboard metric card with an optional icon, subtitle, and trend.
 export default function StatCard({ title, value, subtitle, icon: Icon, color = 'green', trend }) {
+  // Map the selected accent name to the card's background and text colors.
   const colorMap = {
     green: { bg: '#00E59B15', border: '#00E59B30', icon: '#00E59B', value: '#00E59B' },
     lime: { bg: '#B8F36B15', border: '#B8F36B30', icon: '#B8F36B', value: '#B8F36B' },
@@ -9,6 +11,7 @@ export default function StatCard({ title, value, subtitle, icon: Icon, color = '
     yellow: { bg: '#EAB30815', border: '#EAB30830', icon: '#EAB308', value: '#EAB308' },
     red: { bg: '#EF444415', border: '#EF444430', icon: '#EF4444', value: '#EF4444' },
   }
+  // Unknown color names fall back to the standard green treatment.
   const c = colorMap[color] || colorMap.green
 
   return (

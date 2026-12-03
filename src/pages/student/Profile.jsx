@@ -7,10 +7,13 @@ import { User, Edit3, Save, X, Plus } from 'lucide-react'
 
 const TIER_COLORS = { Bronze: '#CD7F32', Silver: '#C0C0C0', Gold: '#FFD700', Platinum: '#00E59B' }
 
+// Student profile with editable personal details and read-only academic status.
 export default function StudentProfile() {
   const { currentUser, students, updateStudentProfile } = useAuth()
+  // Prefer the saved roster record, falling back to an empty object if unavailable.
   const student = students.find(s => s.id === currentUser?.id) || {}
 
+  // Keep editable fields as a draft until Save sends them to shared auth state.
   const [editing, setEditing] = useState(false)
   const [form, setForm] = useState({
     name: student.name || '',
@@ -21,12 +24,14 @@ export default function StudentProfile() {
   })
   const [newSkill, setNewSkill] = useState('')
 
+  // Convert comma-separated skills into a list before saving the profile draft.
   function handleSave() {
     const skills = form.skills.split(',').map(s => s.trim()).filter(Boolean)
     updateStudentProfile(currentUser.id, { ...form, skills })
     setEditing(false)
   }
 
+  // Use the tier accent for the profile header, with green as a safe fallback.
   const tierColor = TIER_COLORS[student.capabilityTier] || '#00E59B'
 
   return (
@@ -36,7 +41,7 @@ export default function StudentProfile() {
         <Topbar title="My Profile" />
         <main className="flex-1 p-4 sm:p-6 space-y-6 overflow-x-hidden">
 
-          {/* Profile header */}
+          {/* Identity header, current study details, and capability badge. */}
           <div className="card">
             <div className="flex flex-col sm:flex-row sm:items-center gap-6">
               <div className="w-20 h-20 rounded-2xl bg-[#00E59B25] border-2 border-[#00E59B40] flex items-center justify-center text-2xl font-bold text-[#00E59B]">
@@ -140,7 +145,7 @@ export default function StudentProfile() {
               </div>
             </div>
 
-            {/* Stats sidebar */}
+            {/* Academic summary and visual progression through capability tiers. */}
             <div className="space-y-5">
               <div className="card">
                 <h3 className="font-semibold text-[#F1F7F3] mb-4">Academic Info</h3>

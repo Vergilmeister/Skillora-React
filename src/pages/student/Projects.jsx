@@ -11,14 +11,17 @@ const STATUS_STYLES = {
   'completed': { badge: 'badge-green', label: 'Completed ✓' },
 }
 
+// Student project board with progress logs and feedback from administrators.
 export default function StudentProjects() {
   const { currentUser, projects, updateProjectProgress } = useAuth()
+  // Only projects allocated to the signed-in student belong in this view.
   const myProjects = projects.filter(p => p.studentId === currentUser?.id)
 
   const [updateModal, setUpdateModal] = useState(null)
   const [form, setForm] = useState({ progress: '', note: '' })
   const [error, setError] = useState('')
 
+  // Validate progress and optionally attach a dated note before saving it.
   function handleUpdate(e) {
     e.preventDefault()
     setError('')
@@ -60,7 +63,7 @@ export default function StudentProjects() {
             </div>
           </div>
 
-          {/* Projects */}
+          {/* Project cards display current status, progress history, and feedback. */}
           {myProjects.length === 0 ? (
             <div className="card text-center py-14">
               <FolderOpen size={40} className="text-[#24362D] mx-auto mb-3" />
@@ -158,7 +161,7 @@ export default function StudentProjects() {
             </div>
           )}
 
-          {/* Update Progress Modal */}
+          {/* Progress form optionally records a dated note with the new percentage. */}
           <Modal isOpen={!!updateModal} onClose={() => setUpdateModal(null)} title="Update Project Progress">
             {updateModal && (
               <form onSubmit={handleUpdate} className="space-y-4">

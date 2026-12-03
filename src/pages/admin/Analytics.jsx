@@ -7,9 +7,11 @@ import { MonthlyBarChart, CapabilityPieChart, StudentBarChart } from '../../comp
 import { Users, DollarSign, BookOpen, Gavel } from 'lucide-react'
 import { MONTHLY_EARNINGS_DATA, CAPABILITY_DATA } from '../../data/dummyData'
 
+// Admin reporting page that summarizes participation, payouts, and learning.
 export default function AdminAnalytics() {
   const { students, bids, training, getTotalVerifiedEarnings } = useAuth()
 
+  // Derive headline KPIs from the current shared student and activity records.
   const verifiedTotal = getTotalVerifiedEarnings()
   const acceptedBids = bids.filter(b => b.status === 'accepted').length
   const bidSuccessRate = bids.length > 0 ? Math.round((acceptedBids / bids.length) * 100) : 0
@@ -37,6 +39,7 @@ export default function AdminAnalytics() {
               icon={Gavel} color="purple" subtitle={`${acceptedBids} of ${bids.length} bids`} />
           </div>
 
+          {/* Earnings and participation trends shown as side-by-side charts. */}
           {/* Charts Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="card">
@@ -52,6 +55,7 @@ export default function AdminAnalytics() {
             </div>
           </div>
 
+          {/* Tier distribution and per-module training completion percentages. */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="card">
               <h3 className="font-semibold text-[#F1F7F3] mb-1">Capability Tier Distribution</h3>

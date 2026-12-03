@@ -7,6 +7,7 @@ import { Search, Users, CheckCircle, Edit3, AlertCircle, Save, X } from 'lucide-
 
 const TIER_COLORS = { Bronze: '#CD7F32', Silver: '#C0C0C0', Gold: '#FFD700', Platinum: '#00E59B' }
 
+// Student roster management for approvals, search, details, and profile edits.
 export default function AdminStudents() {
   const { students, approveStudent, updateStudent } = useAuth()
   const [search, setSearch] = useState('')
@@ -14,6 +15,7 @@ export default function AdminStudents() {
   const [form, setForm] = useState({})
   const [viewModal, setViewModal] = useState(null)
 
+  // Search across common identity fields without changing the saved roster.
   const filtered = students.filter(s =>
     s.name.toLowerCase().includes(search.toLowerCase()) ||
     s.email.toLowerCase().includes(search.toLowerCase()) ||
@@ -21,11 +23,13 @@ export default function AdminStudents() {
     s.department?.toLowerCase().includes(search.toLowerCase())
   )
 
+  // Copy editable roster fields into the draft before showing the edit modal.
   function openEdit(student) {
     setEditModal(student)
     setForm({ name: student.name, department: student.department, year: student.year, capabilityTier: student.capabilityTier || 'Bronze' })
   }
 
+  // Persist the edited fields and close the modal after the update.
   function handleSave() {
     updateStudent(editModal.id, form)
     setEditModal(null)
@@ -61,7 +65,7 @@ export default function AdminStudents() {
               value={search} onChange={e => setSearch(e.target.value)} />
           </div>
 
-          {/* Table */}
+          {/* Filtered roster table with empty state and per-student admin actions. */}
           <div className="card overflow-x-auto p-0">
             <table className="w-full min-w-[640px]">
               <thead>
@@ -135,7 +139,7 @@ export default function AdminStudents() {
             </table>
           </div>
 
-          {/* View Student Modal */}
+          {/* Read-only profile modal shows academic details and listed skills. */}
           <Modal isOpen={!!viewModal} onClose={() => setViewModal(null)} title="Student Details" size="md">
             {viewModal && (
               <div className="space-y-4">
@@ -180,7 +184,7 @@ export default function AdminStudents() {
             )}
           </Modal>
 
-          {/* Edit Student Modal */}
+          {/* Edit modal changes a small set of administrator-maintained fields. */}
           <Modal isOpen={!!editModal} onClose={() => setEditModal(null)} title="Edit Student Information">
             {editModal && (
               <form onSubmit={e => { e.preventDefault(); handleSave() }} className="space-y-4">

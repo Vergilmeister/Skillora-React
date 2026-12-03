@@ -6,7 +6,9 @@ import { BookOpen, CheckCircle, Clock, Users, ChevronDown, ChevronUp } from 'luc
 
 const LEVEL_COLORS = { Beginner: '#00E59B', Intermediate: '#3B82F6', Advanced: '#A855F7' }
 
+// Expandable training card with completion action and module information.
 function TrainingCard({ module, completed, onComplete }) {
+  // Expand to reveal a longer description and the completion control.
   const [expanded, setExpanded] = useState(false)
   const color = LEVEL_COLORS[module.level] || '#00E59B'
 
@@ -62,12 +64,16 @@ function TrainingCard({ module, completed, onComplete }) {
   )
 }
 
+// Student learning catalog with category/completion filters and progress summary.
 export default function StudentTraining() {
   const { currentUser, training, markTrainingComplete } = useAuth()
+  // Filter state supports all modules, completed modules, or one category.
   const [filter, setFilter] = useState('all')
 
   const categories = ['all', ...new Set(training.map(t => t.category))]
 
+  // Derive matching modules and the current user's completed-module count.
+  // Select all training, only completed modules, or modules in one category.
   const filtered = training.filter(t =>
     filter === 'all' ? true :
     filter === 'completed' ? t.completedBy.includes(currentUser?.id) :
@@ -99,7 +105,7 @@ export default function StudentTraining() {
             </div>
           </div>
 
-          {/* Progress bar */}
+          {/* Overall completion percentage across the available training catalog. */}
           <div className="card">
             <div className="flex justify-between items-center mb-2">
               <span className="text-sm font-medium text-[#F1F7F3]">Overall Progress</span>
@@ -118,7 +124,7 @@ export default function StudentTraining() {
             </div>
           </div>
 
-          {/* Filter tabs */}
+          {/* Tabs select all, completed, or category-specific module lists. */}
           <div className="flex flex-wrap gap-2">
             <button
               onClick={() => setFilter('all')}

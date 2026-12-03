@@ -5,12 +5,14 @@ import Topbar from '../../components/Topbar'
 import Modal from '../../components/Modal'
 import { Shield, Plus, Trash2, Calendar, Clock, AlertCircle, Save } from 'lucide-react'
 
+// Admin controls for academic work limits, blackout windows, and exam dates.
 export default function AdminSafeguards() {
   const {
     safeguards, updateSafeguards, addBlackout, deleteBlackout,
     addExamDate, deleteExamDate, students, getWeeklyHours, getCurrentWeek
   } = useAuth()
 
+  // Draft form values stay local until the admin saves a safeguard change.
   const [hourLimit, setHourLimit] = useState(safeguards.weeklyHourLimit)
   const [blackoutModal, setBlackoutModal] = useState(false)
   const [examModal, setExamModal] = useState(false)
@@ -18,8 +20,10 @@ export default function AdminSafeguards() {
   const [exForm, setExForm] = useState({ subject: '', date: '', time: '' })
   const [error, setError] = useState('')
 
+  // Use one week identifier for every student's monitored hours below.
   const currentWeek = getCurrentWeek()
 
+  // Persist the validated weekly cap in the shared safeguard settings.
   function handleSaveLimit(e) {
     e.preventDefault()
     const val = Number(hourLimit)
@@ -27,6 +31,7 @@ export default function AdminSafeguards() {
     updateSafeguards({ weeklyHourLimit: val })
   }
 
+  // Check the required date range before adding a no-work period.
   function handleAddBlackout(e) {
     e.preventDefault()
     setError('')
@@ -39,6 +44,7 @@ export default function AdminSafeguards() {
     setBpForm({ name: '', startDate: '', endDate: '', description: '' })
   }
 
+  // Save a new exam schedule entry only after all exam details are provided.
   function handleAddExam(e) {
     e.preventDefault()
     setError('')
@@ -157,7 +163,7 @@ export default function AdminSafeguards() {
             </div>
           </div>
 
-          {/* Student Weekly Hours Monitor */}
+          {/* Compare each student's current-week total with the configured limit. */}
           <div className="card">
             <h3 className="font-semibold text-[#F1F7F3] mb-4">Student Weekly Work Hours ({currentWeek})</h3>
             <div className="space-y-3">

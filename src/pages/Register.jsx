@@ -9,10 +9,12 @@ const DEPARTMENTS = [
 ]
 const YEARS = ['1st Year', '2nd Year', '3rd Year', '4th Year', 'PG 1st Year', 'PG 2nd Year']
 
+// Registration form for creating a student profile and starting a session.
 export default function Register() {
   const { register } = useAuth()
   const navigate = useNavigate()
 
+  // Keep the registration fields together; separate flags control feedback.
   const [form, setForm] = useState({
     name: '', email: '', studentId: '', department: '', year: '', password: '', confirm: '',
   })
@@ -20,11 +22,13 @@ export default function Register() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
+  // Keep the draft form in sync with typing and clear old errors as it changes.
   function handleChange(e) {
     setForm(prev => ({ ...prev, [e.target.name]: e.target.value }))
     setError('')
   }
 
+  // Check required fields and password rules before creating the student account.
   async function handleSubmit(e) {
     e.preventDefault()
     const { name, email, studentId, department, year, password, confirm } = form
@@ -71,6 +75,7 @@ export default function Register() {
           <p className="text-[#91A49A] mt-2 text-sm">Start your freelancing journey today</p>
         </div>
 
+        {/* Collect identity, academic details, and matching passwords. */}
         <div className="card">
           <form onSubmit={handleSubmit} className="space-y-5">
             {error && (

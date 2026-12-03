@@ -7,56 +7,9 @@ import { Plus, Edit3, Trash2, Users, Calendar, AlertCircle, Briefcase } from 'lu
 
 const CATEGORIES = ['Web Development', 'UI/UX Design', 'Data Science', 'Content Writing', 'Digital Marketing', 'Programming', 'Other']
 
-export default function AdminOpportunities() {
-  const { opportunities, addOpportunity, updateOpportunity, deleteOpportunity, bids } = useAuth()
-
-  const [addModal, setAddModal] = useState(false)
-  const [editModal, setEditModal] = useState(null)
-  const [form, setForm] = useState({ title: '', description: '', category: '', budget: '', deadline: '', duration: '', skills: '' })
-  const [error, setError] = useState('')
-
-  function resetForm() {
-    setForm({ title: '', description: '', category: '', budget: '', deadline: '', duration: '', skills: '' })
-    setError('')
-  }
-
-  function handleAdd(e) {
-    e.preventDefault()
-    if (!form.title || !form.description || !form.category || !form.budget || !form.deadline) {
-      setError('Please fill all required fields.'); return
-    }
-    addOpportunity({
-      ...form,
-      budget: Number(form.budget),
-      skills: form.skills.split(',').map(s => s.trim()).filter(Boolean),
-    })
-    setAddModal(false)
-    resetForm()
-  }
-
-  function handleEdit(e) {
-    e.preventDefault()
-    if (!form.title || !form.budget) { setError('Required fields missing.'); return }
-    updateOpportunity(editModal.id, {
-      ...form,
-      budget: Number(form.budget),
-      skills: form.skills.split(',').map(s => s.trim()).filter(Boolean),
-    })
-    setEditModal(null)
-    resetForm()
-  }
-
-  function openEdit(opp) {
-    setEditModal(opp)
-    setForm({
-      title: opp.title, description: opp.description, category: opp.category,
-      budget: opp.budget, deadline: opp.deadline, duration: opp.duration,
-      skills: (opp.skills || []).join(', '),
-    })
-    setError('')
-  }
-
-  const OpportunityForm = ({ onSubmit, submitLabel }) => (
+// Top-level form component keeps input DOM nodes stable while form state changes.
+function OpportunityForm({ form, setForm, error, onSubmit, submitLabel, onCancel }) {
+  return (
     <form onSubmit={onSubmit} className="space-y-4">
       {error && (
         <div className="flex items-center gap-2 p-3 rounded-xl bg-red-900/20 border border-red-800/40 text-red-400 text-sm">
@@ -104,12 +57,67 @@ export default function AdminOpportunities() {
           value={form.description} onChange={e => setForm(p => ({ ...p, description: e.target.value }))} />
       </div>
       <div className="flex gap-3">
-        <button type="button" onClick={() => { setAddModal(false); setEditModal(null); resetForm() }}
-          className="btn-secondary flex-1">Cancel</button>
+        <button type="button" onClick={onCancel} className="btn-secondary flex-1">Cancel</button>
         <button type="submit" className="btn-primary flex-1">{submitLabel}</button>
       </div>
     </form>
   )
+}
+
+// Admin catalog for publishing and maintaining student project opportunities.
+export default function AdminOpportunities() {
+  const { opportunities, addOpportunity, updateOpportunity, deleteOpportunity, bids } = useAuth()
+
+  // Modal selection and shared form state support both create and edit workflows.
+  const [addModal, setAddModal] = useState(false)
+  const [editModal, setEditModal] = useState(null)
+  const [form, setForm] = useState({ title: '', description: '', category: '', budget: '', deadline: '', duration: '', skills: '' })
+  const [error, setError] = useState('')
+
+  // Restore blank defaults when opening or leaving either opportunity form.
+  function resetForm() {
+    setForm({ title: '', description: '', category: '', budget: '', deadline: '', duration: '', skills: '' })
+    setError('')
+  }
+
+  // Validate required listing details, normalize numeric and comma-separated input.
+  function handleAdd(e) {
+    e.preventDefault()
+    if (!form.title || !form.description || !form.category || !form.budget || !form.deadline) {
+      setError('Please fill all required fields.'); return
+    }
+    addOpportunity({
+      ...form,
+      budget: Number(form.budget),
+      skills: form.skills.split(',').map(s => s.trim()).filter(Boolean),
+    })
+    setAddModal(false)
+    resetForm()
+  }
+
+  // Reuse the same form values to update an existing opportunity.
+  function handleEdit(e) {
+    e.preventDefault()
+    if (!form.title || !form.budget) { setError('Required fields missing.'); return }
+    updateOpportunity(editModal.id, {
+      ...form,
+      budget: Number(form.budget),
+      skills: form.skills.split(',').map(s => s.trim()).filter(Boolean),
+    })
+    setEditModal(null)
+    resetForm()
+  }
+
+  // Copy the chosen listing into the shared edit form.
+  function openEdit(opp) {
+    setEditModal(opp)
+    setForm({
+      title: opp.title, description: opp.description, category: opp.category,
+      budget: opp.budget, deadline: opp.deadline, duration: opp.duration,
+      skills: (opp.skills || []).join(', '),
+    })
+    setError('')
+  }
 
   return (
     <div className="flex min-h-screen bg-[#080E0C]">
@@ -128,7 +136,7 @@ export default function AdminOpportunities() {
             </button>
           </div>
 
-          {/* Quick stats */}
+          {/* Quick stats summarize available listings and bid activity. */}
           <div className="grid grid-cols-3 gap-4">
             <div className="card text-center">
               <p className="text-2xl font-bold text-[#00E59B]">{opportunities.filter(o => o.status === 'active').length}</p>
@@ -144,7 +152,7 @@ export default function AdminOpportunities() {
             </div>
           </div>
 
-          {/* List */}
+          {/* Opportunity cards include listing details and administrative actions. */}
           <div className="space-y-4">
             {opportunities.map(opp => {
               const oppBids = bids.filter(b => b.opportunityId === opp.id)
@@ -194,11 +202,13 @@ export default function AdminOpportunities() {
           </div>
 
           <Modal isOpen={addModal} onClose={() => { setAddModal(false); resetForm() }} title="Create Opportunity" size="lg">
-            <OpportunityForm onSubmit={handleAdd} submitLabel="Create Opportunity" />
+            <OpportunityForm form={form} setForm={setForm} error={error} onSubmit={handleAdd}
+              submitLabel="Create Opportunity" onCancel={() => { setAddModal(false); resetForm() }} />
           </Modal>
 
           <Modal isOpen={!!editModal} onClose={() => { setEditModal(null); resetForm() }} title="Edit Opportunity" size="lg">
-            <OpportunityForm onSubmit={handleEdit} submitLabel="Save Changes" />
+            <OpportunityForm form={form} setForm={setForm} error={error} onSubmit={handleEdit}
+              submitLabel="Save Changes" onCancel={() => { setEditModal(null); resetForm() }} />
           </Modal>
         </main>
       </div>

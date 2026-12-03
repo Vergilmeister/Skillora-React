@@ -1,4 +1,5 @@
 import React from 'react'
+// Recharts provides responsive charts and the visual primitives used below.
 import {
   AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
@@ -12,6 +13,7 @@ const TOOLTIP_STYLE = {
   fontSize: '13px',
 }
 
+// Shared chart components keep the dashboard's earnings visuals consistent.
 export function EarningsAreaChart({ data, dataKey = 'amount', color = '#00E59B' }) {
   return (
     <ResponsiveContainer width="100%" height={200}>

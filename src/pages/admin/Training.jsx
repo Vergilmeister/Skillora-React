@@ -8,47 +8,9 @@ import { Plus, Edit3, Trash2, Users, BookOpen, AlertCircle } from 'lucide-react'
 const CATEGORIES = ['Web Development', 'Programming', 'Design', 'Data Science', 'Marketing', 'Business', 'Other']
 const LEVELS = ['Beginner', 'Intermediate', 'Advanced']
 
-export default function AdminTraining() {
-  const { training, addTraining, updateTraining, deleteTraining, students } = useAuth()
-  const [addModal, setAddModal] = useState(false)
-  const [editModal, setEditModal] = useState(null)
-  const [form, setForm] = useState({ title: '', description: '', category: '', duration: '', level: 'Beginner', instructor: '', modules: '', thumbnail: '📘' })
-  const [error, setError] = useState('')
-
-  function resetForm() {
-    setForm({ title: '', description: '', category: '', duration: '', level: 'Beginner', instructor: '', modules: '', thumbnail: '📘' })
-    setError('')
-  }
-
-  function handleAdd(e) {
-    e.preventDefault()
-    if (!form.title || !form.description || !form.category || !form.duration || !form.instructor) {
-      setError('Please fill all required fields.'); return
-    }
-    addTraining({ ...form, modules: Number(form.modules) || 1 })
-    setAddModal(false)
-    resetForm()
-  }
-
-  function handleEdit(e) {
-    e.preventDefault()
-    if (!form.title || !form.description || !form.category) {
-      setError('Please fill required fields.'); return
-    }
-    updateTraining(editModal.id, { ...form, modules: Number(form.modules) || 1 })
-    setEditModal(null)
-    resetForm()
-  }
-
-  function openEdit(t) {
-    setEditModal(t)
-    setForm({ title: t.title, description: t.description, category: t.category,
-      duration: t.duration, level: t.level, instructor: t.instructor,
-      modules: t.modules, thumbnail: t.thumbnail })
-    setError('')
-  }
-
-  const TrainingForm = ({ onSubmit, submitLabel }) => (
+// Top-level form component remains mounted, preserving focus and cursor position.
+function TrainingForm({ form, setForm, error, onSubmit, submitLabel, onCancel }) {
+  return (
     <form onSubmit={onSubmit} className="space-y-4">
       {error && (
         <div className="flex items-center gap-2 p-3 rounded-xl bg-red-900/20 border border-red-800/40 text-red-400 text-sm">
@@ -103,12 +65,58 @@ export default function AdminTraining() {
         </div>
       </div>
       <div className="flex gap-3">
-        <button type="button" onClick={() => { setAddModal(false); setEditModal(null); resetForm() }}
-          className="btn-secondary flex-1">Cancel</button>
+        <button type="button" onClick={onCancel} className="btn-secondary flex-1">Cancel</button>
         <button type="submit" className="btn-primary flex-1">{submitLabel}</button>
       </div>
     </form>
   )
+}
+
+// Admin catalog manager for creating, editing, and deleting training modules.
+export default function AdminTraining() {
+  const { training, addTraining, updateTraining, deleteTraining, students } = useAuth()
+  // The same draft form is reused by both the add and edit dialogs.
+  const [addModal, setAddModal] = useState(false)
+  const [editModal, setEditModal] = useState(null)
+  const [form, setForm] = useState({ title: '', description: '', category: '', duration: '', level: 'Beginner', instructor: '', modules: '', thumbnail: '📘' })
+  const [error, setError] = useState('')
+
+  // Restore the default module draft and remove any previous validation message.
+  function resetForm() {
+    setForm({ title: '', description: '', category: '', duration: '', level: 'Beginner', instructor: '', modules: '', thumbnail: '📘' })
+    setError('')
+  }
+
+  // Validate and normalize the new module before adding it to shared state.
+  function handleAdd(e) {
+    e.preventDefault()
+    if (!form.title || !form.description || !form.category || !form.duration || !form.instructor) {
+      setError('Please fill all required fields.'); return
+    }
+    addTraining({ ...form, modules: Number(form.modules) || 1 })
+    setAddModal(false)
+    resetForm()
+  }
+
+  // Save edits to the selected module after checking its required details.
+  function handleEdit(e) {
+    e.preventDefault()
+    if (!form.title || !form.description || !form.category) {
+      setError('Please fill required fields.'); return
+    }
+    updateTraining(editModal.id, { ...form, modules: Number(form.modules) || 1 })
+    setEditModal(null)
+    resetForm()
+  }
+
+  // Preload the selected module's current values for editing.
+  function openEdit(t) {
+    setEditModal(t)
+    setForm({ title: t.title, description: t.description, category: t.category,
+      duration: t.duration, level: t.level, instructor: t.instructor,
+      modules: t.modules, thumbnail: t.thumbnail })
+    setError('')
+  }
 
   return (
     <div className="flex min-h-screen bg-[#080E0C]">
@@ -127,6 +135,7 @@ export default function AdminTraining() {
             </button>
           </div>
 
+          {/* Module cards expose module details, completion counts, and edit actions. */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {training.map(module => (
               <div key={module.id} className="card hover:border-[#00E59B30] transition-all">
@@ -158,11 +167,13 @@ export default function AdminTraining() {
           </div>
 
           <Modal isOpen={addModal} onClose={() => { setAddModal(false); resetForm() }} title="Add Training Module" size="lg">
-            <TrainingForm onSubmit={handleAdd} submitLabel="Add Module" />
+            <TrainingForm form={form} setForm={setForm} error={error} onSubmit={handleAdd}
+              submitLabel="Add Module" onCancel={() => { setAddModal(false); resetForm() }} />
           </Modal>
 
           <Modal isOpen={!!editModal} onClose={() => { setEditModal(null); resetForm() }} title="Edit Training Module" size="lg">
-            <TrainingForm onSubmit={handleEdit} submitLabel="Save Changes" />
+            <TrainingForm form={form} setForm={setForm} error={error} onSubmit={handleEdit}
+              submitLabel="Save Changes" onCancel={() => { setEditModal(null); resetForm() }} />
           </Modal>
         </main>
       </div>

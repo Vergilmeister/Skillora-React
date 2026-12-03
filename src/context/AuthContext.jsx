@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react'
+// Default records seed a new browser session before the user creates data.
 import {
   DEMO_USERS,
   INITIAL_OPPORTUNITIES,
@@ -15,6 +16,7 @@ import {
 const AuthContext = createContext(null)
 
 // ─── Helper: load from localStorage with fallback ────────────────────────────
+// Parse a saved value safely; malformed or missing storage uses the seed value.
 function load(key, fallback) {
   try {
     const stored = localStorage.getItem(key)
@@ -30,7 +32,7 @@ function save(key, value) {
 
 // ─── Provider ────────────────────────────────────────────────────────────────
 export function AuthProvider({ children }) {
-  // Auth state
+  // Session identity is persisted separately from the platform's shared records.
   const [currentUser, setCurrentUser] = useState(() => load('skillora_user', null))
 
   // Application data – loaded from localStorage, seeded with defaults if empty
@@ -43,10 +45,10 @@ export function AuthProvider({ children }) {
   const [training, setTraining] = useState(() => load('skillora_training', INITIAL_TRAINING))
   const [safeguards, setSafeguards] = useState(() => load('skillora_safeguards', INITIAL_SAFEGUARDS))
 
-  // Notification toast
+  // Short-lived UI feedback is local to this provider and is not persisted.
   const [toast, setToast] = useState(null)
 
-  // Persist all data to localStorage whenever it changes
+  // Keep the latest session and records available after a page refresh.
   useEffect(() => { save('skillora_user', currentUser) }, [currentUser])
   useEffect(() => { save('skillora_students', students) }, [students])
   useEffect(() => { save('skillora_opportunities', opportunities) }, [opportunities])
@@ -57,13 +59,13 @@ export function AuthProvider({ children }) {
   useEffect(() => { save('skillora_training', training) }, [training])
   useEffect(() => { save('skillora_safeguards', safeguards) }, [safeguards])
 
-  // Toast helper
+  // Publish a success/error message, then clear it after a brief display period.
   function showToast(message, type = 'success') {
     setToast({ message, type })
     setTimeout(() => setToast(null), 3500)
   }
 
-  // ── AUTH ACTIONS ────────────────────────────────────────────────────────────
+  // ── AUTH ACTIONS: verify demo or registered credentials and manage sessions ─
   function login(email, password) {
     const demoUser = DEMO_USERS.find(u => u.email === email && u.password === password)
     if (demoUser) {
@@ -119,7 +121,7 @@ export function AuthProvider({ children }) {
     setCurrentUser(null)
   }
 
-  // ── STUDENT PROFILE ─────────────────────────────────────────────────────────
+  // ── STUDENT PROFILE: update the saved record and the active session copy ────
   function updateStudentProfile(studentId, updates) {
     setStudents(prev => prev.map(s => s.id === studentId ? { ...s, ...updates } : s))
     if (currentUser?.id === studentId) {
@@ -128,7 +130,7 @@ export function AuthProvider({ children }) {
     showToast('Profile updated successfully!')
   }
 
-  // ── OPPORTUNITIES ───────────────────────────────────────────────────────────
+  // ── OPPORTUNITIES: create, edit, and remove administrator-posted work ───────
   function addOpportunity(data) {
     const opp = {
       id: `opp-${Date.now()}`,
@@ -153,7 +155,7 @@ export function AuthProvider({ children }) {
     showToast('Opportunity deleted.')
   }
 
-  // ── BIDS ────────────────────────────────────────────────────────────────────
+  // ── BIDS: submit proposals and let admins progress them through review ──────
   function submitBid(data) {
     const existing = bids.find(b => b.opportunityId === data.opportunityId && b.studentId === data.studentId)
     if (existing) return { success: false, error: 'You have already submitted a bid for this opportunity.' }
@@ -175,7 +177,7 @@ export function AuthProvider({ children }) {
   function updateBidStatus(bidId, status, adminNote = '') {
     setBids(prev => prev.map(b => b.id === bidId ? { ...b, status, adminNote } : b))
 
-    // If accepted → create project
+    // Acceptance allocates a project once, using the bid and opportunity details.
     if (status === 'accepted') {
       const bid = bids.find(b => b.id === bidId)
       if (bid) {
@@ -205,7 +207,7 @@ export function AuthProvider({ children }) {
     showToast(`Bid ${status}!`)
   }
 
-  // ── PROJECTS ────────────────────────────────────────────────────────────────
+  // ── PROJECTS: track student progress and administrator review decisions ─────
   function updateProjectProgress(projectId, progress, submission = null) {
     setProjects(prev => prev.map(p => {
       if (p.id !== projectId) return p
@@ -228,7 +230,7 @@ export function AuthProvider({ children }) {
     showToast(decision === 'approve' ? 'Project approved!' : 'Project returned for revision.')
   }
 
-  // ── EARNINGS ────────────────────────────────────────────────────────────────
+  // ── EARNINGS: record student claims and administrator verification outcomes ─
   function submitEarning(data) {
     const earning = {
       id: `earn-${Date.now()}`,
@@ -256,7 +258,7 @@ export function AuthProvider({ children }) {
     showToast(decision === 'verify' ? 'Earning verified!' : 'Earning rejected.')
   }
 
-  // ── WORK HOURS ──────────────────────────────────────────────────────────────
+  // ── WORK HOURS: add or remove a student's dated time-log entries ────────────
   function addWorkHours(data) {
     const entry = {
       id: `wh-${Date.now()}`,
@@ -272,7 +274,7 @@ export function AuthProvider({ children }) {
     showToast('Work log deleted.')
   }
 
-  // ── TRAINING ────────────────────────────────────────────────────────────────
+  // ── TRAINING: maintain modules and each student's completion marker ─────────
   function markTrainingComplete(trainingId, studentId) {
     setTraining(prev => prev.map(t => {
       if (t.id !== trainingId) return t
@@ -303,7 +305,7 @@ export function AuthProvider({ children }) {
     showToast('Training deleted.')
   }
 
-  // ── SAFEGUARDS ──────────────────────────────────────────────────────────────
+  // ── SAFEGUARDS: configure work limits, blackout windows, and exam dates ──────
   function updateSafeguards(updates) {
     setSafeguards(prev => ({ ...prev, ...updates }))
     showToast('Safeguards updated!')
@@ -341,7 +343,7 @@ export function AuthProvider({ children }) {
     showToast('Exam date removed.')
   }
 
-  // ── ADMIN: STUDENT MANAGEMENT ───────────────────────────────────────────────
+  // ── ADMIN: approve pending students and edit their institutional details ────
   function approveStudent(studentId) {
     setStudents(prev => prev.map(s => s.id === studentId ? { ...s, status: 'active' } : s))
     showToast('Student approved!')
@@ -352,7 +354,7 @@ export function AuthProvider({ children }) {
     showToast('Student information updated!')
   }
 
-  // ── COMPUTED HELPERS ────────────────────────────────────────────────────────
+  // ── COMPUTED HELPERS: derive totals and calendar checks from saved records ──
   function getStudentVerifiedEarnings(studentId) {
     return earnings
       .filter(e => e.studentId === studentId && e.status === 'verified')
@@ -387,7 +389,7 @@ export function AuthProvider({ children }) {
     })
   }
 
-  // ── EXPOSE ──────────────────────────────────────────────────────────────────
+  // Collect the state and actions exposed to pages through useAuth().
   const value = {
     // State
     currentUser, students, opportunities, bids, projects,
@@ -435,6 +437,7 @@ export function AuthProvider({ children }) {
 
 // ─── Custom Hook ──────────────────────────────────────────────────────────────
 export function useAuth() {
+  // Fail early with a clear message if a component is outside the provider.
   const ctx = useContext(AuthContext)
   if (!ctx) throw new Error('useAuth must be used inside AuthProvider')
   return ctx

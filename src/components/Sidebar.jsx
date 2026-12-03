@@ -7,6 +7,7 @@ import {
   ChevronLeft, ChevronRight, Menu, X, Zap
 } from 'lucide-react'
 
+// Student navigation entries are rendered for the student role.
 const studentLinks = [
   { to: '/student/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { to: '/student/profile', icon: User, label: 'My Profile' },
@@ -18,6 +19,7 @@ const studentLinks = [
   { to: '/student/workhours', icon: Clock, label: 'Work Hours' },
 ]
 
+// Administrative routes are kept separate to match the admin-only workspace.
 const adminLinks = [
   { to: '/admin/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { to: '/admin/students', icon: Users, label: 'Students' },
@@ -31,19 +33,23 @@ const adminLinks = [
 ]
 
 export default function Sidebar() {
+  // Route, role, and layout state determine the active navigation presentation.
   const { currentUser, logout } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
 
+  // Select the menu appropriate for the signed-in user's workspace.
   const links = currentUser?.role === 'admin' ? adminLinks : studentLinks
 
+  // Clear the session before returning the user to the public landing page.
   function handleLogout() {
     logout()
     navigate('/')
   }
 
+  // Shared navigation markup is reused by the mobile drawer and desktop rail.
   const SidebarContent = () => (
     <div className="flex flex-col h-full">
       {/* Logo */}

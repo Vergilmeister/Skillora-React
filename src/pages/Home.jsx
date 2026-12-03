@@ -8,6 +8,7 @@ import {
   ChevronRight, Code2, Palette, PenTool, Database, Globe
 } from 'lucide-react'
 
+// Small presentational building blocks keep the landing-page sections readable.
 function StatBadge({ value, label }) {
   return (
     <div className="text-center px-6">
@@ -52,10 +53,12 @@ const SAMPLE_OPPORTUNITIES = [
   { title: 'Social Media Marketing', category: 'Marketing', budget: '₹6,000', icon: TrendingUp, color: '#00E59B' },
 ]
 
+// Marketing landing page with product previews and role-aware entry points.
 export default function Home() {
   const { currentUser } = useAuth()
   const navigate = useNavigate()
 
+  // Route signed-in visitors to their workspace; new visitors can register.
   function handleGetStarted() {
     if (currentUser?.role === 'admin') navigate('/admin/dashboard')
     else if (currentUser?.role === 'student') navigate('/student/dashboard')
@@ -116,7 +119,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── Dashboard Preview ─────────────────────────────────────────────── */}
+      {/* ── Dashboard Preview: a static preview of the student workspace ── */}
       <section className="py-16 px-4">
         <div className="max-w-6xl mx-auto">
           <div className="card border-[#00E59B25] p-6" style={{ boxShadow: '0 0 60px #00E59B10' }}>
@@ -161,7 +164,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── How It Works ─────────────────────────────────────────────────── */}
+      {/* ── How It Works: the four stages from training through payment ─── */}
       <section id="how-it-works" className="py-20 px-4">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-14">
@@ -183,7 +186,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── Benefits ─────────────────────────────────────────────────────── */}
+      {/* ── Benefits: feature cards summarizing what the platform provides ─ */}
       <section id="benefits" className="py-20 px-4 bg-[#0B1411]">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-14">
@@ -209,7 +212,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── Opportunity Marketplace Preview ──────────────────────────────── */}
+      {/* ── Marketplace Preview: example listings illustrate available work */}
       <section id="marketplace" className="py-20 px-4">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-14">
@@ -246,7 +249,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── Earnings Preview ──────────────────────────────────────────────── */}
+      {/* ── Earnings Preview: sample payout records and tracking overview ── */}
       <section className="py-20 px-4 bg-[#0B1411]">
         <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div>
@@ -294,7 +297,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── Academic Safeguards ───────────────────────────────────────────── */}
+      {/* ── Safeguards Preview: work-hour limits and exam blackout examples */}
       <section className="py-20 px-4">
         <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div className="card order-2 lg:order-1">
@@ -352,7 +355,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── CTA ──────────────────────────────────────────────────────────── */}
+      {/* ── Call to Action: guide visitors to register or use demo login ─── */}
       <section className="py-20 px-4">
         <div className="max-w-3xl mx-auto text-center">
           <div className="card border-[#00E59B25]" style={{ boxShadow: '0 0 40px #00E59B15' }}>
@@ -380,7 +383,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── Footer ───────────────────────────────────────────────────────── */}
+      {/* ── Footer: brand attribution and shortcuts to account pages ─────── */}
       <footer className="border-t border-[#24362D] py-10 px-4">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
